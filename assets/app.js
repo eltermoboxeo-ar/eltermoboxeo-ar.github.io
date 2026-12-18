@@ -1,4 +1,4 @@
-const U=h=>!h?'/':h.startsWith('b-')?'/boxeador/'+h.slice(2)+'/':h.startsWith('c-')?'/categoria/'+h.slice(2)+'/':'/'+h.replace(/-/g,'/')+'/';
+const U=h=>!h?'/':h=='mundialistas'?'/argentinos-que-pelearon-por-el-titulo-mundial/':h.startsWith('b-')?'/boxeador/'+h.slice(2)+'/':h.startsWith('c-')?'/categoria/'+h.slice(2)+'/':'/'+h.replace(/-/g,'/')+'/';
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 // Cada nivel de título es una pestaña y un filtro de la línea de tiempo. "chal": tiene retadores (peleas por el título).
 const TIERS=[{id:'mundial',label:'Mundiales',sfx:'',chal:1},{id:'int',label:'Interinos (INT)',sfx:'-int',chal:1},{id:'fab',label:'Argentino (FAB)',sfx:'-fab'},{id:'sud',label:'Sudamericano',sfx:'-sud'}];
@@ -87,10 +87,11 @@ function home(){
  const nw=P.filter(b=>b.fights.length).length,nc=P.filter(b=>hasR(b,TIERS[0])).length,ni=P.filter(b=>hasR(b,TIERS[1])).length,nr=P.filter(b=>b.fights.length&&!hasR(b,TIERS[0])&&!hasR(b,TIERS[1])).length,nf=P.filter(b=>hasR(b,TIERS[2])).length,ns=P.filter(b=>hasR(b,TIERS[3])).length;
  const st=(n,t)=>`<li><b>${n}</b><span>${t}</span></li>`;
  return `<section class="hero"><h1>Argentina en el ring mundial</h1><p class="lead">Todos los argentinos que pelearon por un título del mundo WBA, WBC, IBF o WBO, interinos incluidos, y los campeones argentinos (FAB) y sudamericanos. Reinados, defensas, retadores y líneas de tiempo.</p>
- <ul class="stats">${st(nw,'boxeadores con pelea mundialista')}${st(nc,'campeones mundiales')}${st(ni,'campeones interinos')}${st(nr,'retadores sin título')}${st(nf,'campeones FAB')}${st(ns,'campeones sudamericanos argentinos')}${st(nF,'peleas por título mundial')}${st(new Set(P.flatMap(b=>b.h2h.map(x=>x.k))).size,'peleas entre argentinos')}</ul></section>
+ <ul class="stats">${st(nw,'boxeadores con pelea mundialista')}${st(nc,'campeones mundiales')}${st(ni,'campeones interinos')}${st(nr,'retadores sin título')}${st(nf,'campeones FAB')}${st(ns,'campeones sudamericanos argentinos')}${st(nF,'peleas por título mundial')}${st(new Set(P.flatMap(b=>b.h2h.map(x=>x.k))).size,'peleas entre argentinos')}</ul><p class="lead"><a href="${U('mundialistas')}"><b>Todos los argentinos que pelearon por el título del mundo</b></a>: la lista completa de sus peleas, en orden cronológico.</p></section>
  <h2>Campeones por categoría</h2><p class="muted">Entrá a una categoría para ver su línea de tiempo con todos los títulos.</p><div class="ladder">${rows}</div>`}
 function tabs(base,t,f){return `<div class="tabs" role="tablist">${TIERS.filter(f).map(x=>`<a href="${U(base+x.sfx)}" role="tab" aria-selected="${x.id==t.id}" class="${x.id==t.id?'on':''}">${x.label}</a>`).join('')}</div>`}
 const INTNOTE=`<p class="note">Open Boxing no registra los títulos interinos. Estos reinados se deducen de la planilla: la primera victoria en una categoría se toma como la conquista del título interino y las siguientes como defensas, hasta una derrota o hasta que el boxeador pasa a campeón pleno. Los interinos que después fueron campeones plenos figuran solo como plenos. Revisá las fechas.</p>`;
+const FABNOTE=`<p class="note">Todos los campeones argentinos de la Federación Argentina de Boxeo (FAB): la lista completa de campeones, categoría por categoría, con los años de cada reinado y sus defensas.</p>`;
 const YRNOTE=`<p class="note">Por ahora solo hay años, no fechas exactas. Los reinados con signo de duda (?) en la planilla dicen «dato dudoso».</p>`;
 function reignRow(r,cat,pais){
  const w=!r.approx&&r.b.fights.find(f=>f.role=='gano'&&f.date==r.begins);
@@ -98,7 +99,7 @@ function reignRow(r,cat,pais){
  return `<tr><td>${who(r.b)}</td>${pais?`<td>${e(r.b.country||'Argentina')}</td>`:''}<td>${r.lane}</td>${cat?'':`<td>${wn(r.wc)}</td>`}<td>${fr(r.begins,r)}${w?`<br><small class="muted">vs ${e(w.rival)}</small>`:''}${r.dudoso?'<br><small class="muted">dato dudoso</small>':''}</td><td>${endTxt(r)}</td><td>${def}</td></tr>`}
 function champsView(t){
  const rs=R.filter(r=>r.tier==t.id),pais=t.id=='fab'||t.id=='sud',cn=t.id=='sud'?[...new Set(rs.map(r=>r.b.country||'Argentina'))].sort():[];
- return `<section class="hero"><h1>Campeones</h1><p class="lead">Cada reinado, por título y categoría, con sus defensas.</p></section>${tabs('campeones',t,()=>1)}${t.id=='int'?INTNOTE:pais?YRNOTE:''}
+ return `<section class="hero"><h1>Campeones</h1><p class="lead">Cada reinado, por título y categoría, con sus defensas.</p></section>${tabs('campeones',t,()=>1)}${t.id=='fab'?FABNOTE:''}${t.id=='int'?INTNOTE:pais?YRNOTE:''}
  <div class="tools"><select id="fo" aria-label="Título"><option value="">Todos los títulos</option>${[...new Set(rs.map(r=>r.lane))].sort((a,c)=>lk(a)-lk(c)).map(o=>`<option>${o}</option>`).join('')}</select>
  <select id="fw" aria-label="Categoría"><option value="">Todas las categorías</option>${ORD.filter(k=>rs.some(r=>r.wc==k)).map(k=>`<option value="${k}">${wl(k)}</option>`).join('')}</select>${cn.length?`<select id="fc" aria-label="País"><option value="">Todos los países</option>${cn.map(c=>`<option>${e(c)}</option>`).join('')}</select>`:''}</div>
  <div class="scroll"><table><thead><tr><th>Campeón</th>${pais?'<th>País</th>':''}<th>Título</th><th>Categoría</th><th>${pais?'Desde':'Ganó el título'}</th><th>${pais?'Hasta':'Terminó'}</th><th>Defensas</th></tr></thead><tbody id="rb"></tbody></table></div><p id="rn" class="muted"></p>`}
@@ -152,6 +153,22 @@ function fillH(){const H=hData(),q=na(document.getElementById('hq').value.trim()
  const xs=H.fs.filter(x=>!q||na(x.a.name).includes(q)||na(x.rn).includes(q));
  document.getElementById('hb').innerHTML=xs.map(x=>`<tr><td>${fd(x.d)}</td><td>${lnk(x.a)} vs <a href="${U('b-'+x.rs)}">${e(x.rn)}</a></td><td>${x.res=='G'?'Ganó '+e(x.a.name):res(x.res)}</td><td>${e(x.via)}</td><td>${vid(x)}</td></tr>`).join('');
  document.getElementById('hn').textContent=xs.length?xs.length+' peleas':'Ninguna pelea coincide con la búsqueda.'}
+function mData(){const g=new Map();P.forEach(b=>b.fights.forEach((f,i)=>{const k=fkey(b,f),o=g.get(k);if(!o||(f.res=='G'&&o.f.res!='G'))g.set(k,{b,f,first:i==0})}));
+ return [...g.values()].sort((a,c)=>a.f.date<c.f.date?-1:a.f.date>c.f.date?1:(a.b.name<c.b.name?-1:1))}
+function mView(){const M=mData(),ys=M[0].f.date.slice(0,4),ye=M[M.length-1].f.date.slice(0,4),lanes=[...new Set(M.flatMap(o=>o.f.lanes))].sort((a,c)=>lk(a)-lk(c)),cats=ORD.filter(k=>M.some(o=>o.f.wc==k));
+ const nb=P.filter(b=>b.fights.length).length,nc=P.filter(b=>hasR(b,TIERS[0])).length;
+ return `<section class="hero"><h1>Todos los argentinos que pelearon por el título del mundo</h1><p class="lead">Las ${M.length} peleas de boxeadores argentinos por títulos mundiales WBA, WBC, IBF y WBO, interinos incluidos, en orden cronológico, desde ${ys} hasta ${ye}. De cada una: fecha, rival, título, categoría y resultado. Son ${nb} boxeadores: ${nc} fueron campeones mundiales y el resto peleó por el título y no lo ganó.</p></section>
+ <div class="tools"><input type="search" id="mq" placeholder="Buscar boxeador o rival" aria-label="Buscar boxeador o rival">
+ <select id="mt" aria-label="Título"><option value="">Todos los títulos</option>${lanes.map(l=>`<option>${l}</option>`).join('')}</select>
+ <select id="mw" aria-label="Categoría"><option value="">Todas las categorías</option>${cats.map(k=>`<option value="${k}">${wl(k)}</option>`).join('')}</select>
+ <select id="mr" aria-label="Resultado"><option value="">Todos los resultados</option>${Object.keys(RL).map(k=>`<option value="${k}">${RL[k]}</option>`).join('')}</select>
+ <select id="mo" aria-label="Orden"><option value="asc">Más antiguas primero</option><option value="desc">Más recientes primero</option></select></div>
+ <div class="scroll"><table><thead><tr><th>#</th><th>Fecha</th><th>Boxeador argentino</th><th>Rival</th><th>Título</th><th>Categoría</th><th>Resultado</th><th>Condición</th><th>Provincia</th></tr></thead><tbody id="mb"></tbody></table></div><p id="mn" class="muted"></p>`}
+function fillM(){const M=mData(),q=na(mq.value.trim()),t=mt.value,w=mw.value,r=mr.value;
+ const xs=M.map((o,i)=>({...o,n:i+1})).filter(o=>(!q||na(o.b.name).includes(q)||na(o.f.rival).includes(q))&&(!t||o.f.lanes.includes(t))&&(!w||o.f.wc==w)&&(!r||o.f.res==r));
+ if(mo.value=='desc')xs.reverse();
+ mb.innerHTML=xs.map(o=>{const rv=o.f.arg_rival&&by(o.f.rival);return `<tr><td>${o.n}</td><td>${fd(o.f.date)}</td><td>${lnk(o.b)}${o.first?'<br><small class="muted">Debut mundialista</small>':''}</td><td>${rv?lnk(rv):e(o.f.rival)}<br><small class="muted">${rv?'Argentino':e(o.f.rnat)}</small></td><td>${o.f.lanes.join(', ')}</td><td>${wn(o.f.wc)}</td><td>${res(o.f.res)}</td><td>${roleT(o.f)}</td><td>${e(o.b.prov||'—')}</td></tr>`}).join('');
+ mn.textContent=xs.length?xs.length+' peleas':'Ninguna pelea coincide con los filtros.'}
 function route(){
  const h=document.body.dataset.route||'',app=document.getElementById('app'),T='Argentinos por el título mundial';let t=T,m;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',h.split('-')[0]==(a.dataset.v||'#')));
@@ -162,6 +179,7 @@ function route(){
  else if(m=h.match(/^retadores(-([a-z]+))?$/)){const x=tierOf(m[2]);if(!x.chal)return location.replace('/retadores/');const arr=P.filter(b=>fx(b,x).length&&!hasR(b,x)&&(x.id=='mundial'||!hasR(b,TIERS[0])));
   app.innerHTML=listView('Retadores',x.id=='mundial'?'Argentinos que pelearon por un título mundial y nunca llegaron a ser campeones.':'Argentinos que pelearon por un título interino y no lo ganaron, y que nunca fueron campeones plenos.',arr,x,tabs('retadores',x,t=>t.chal));
   const f=()=>fillList(arr,x);f();q.oninput=f;fp.onchange=f;t='Retadores | '+T}
+ else if(h=='mundialistas'){app.innerHTML=mView();fillM();mq.oninput=fillM;mt.onchange=mw.onchange=mr.onchange=mo.onchange=fillM}
  else if(h=='enfrentamientos'){app.innerHTML=hView();fillH();document.getElementById('hq').oninput=fillH;t='Entre argentinos | '+T}
  else if(h=='boxeadores'){app.innerHTML=listView('Todos los boxeadores','Todos los argentinos del archivo: peleas mundialistas, interinos, FAB y sudamericanos.',P,null);const f=()=>fillList(P,null);f();q.oninput=f;fp.onchange=f;fy.onchange=f;t='Todos | '+T}
  else app.innerHTML=home();
