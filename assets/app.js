@@ -21,11 +21,11 @@ const who=b=>lnk(b)+(b.foreign?`<br><small class="muted">${e(b.country)}</small>
 const res=x=>`<span class="tag ${x}">${RL[x]}</span>`;
 const fx=(b,t)=>b.fights.filter(f=>f.tier==t.id),hasR=(b,t)=>b.reigns.some(r=>r.tier==t.id&&!r.absorbed);
 const rec=fs=>{const n=k=>fs.filter(f=>f.res==k).length;return `${n('G')}-${n('P')}-${n('E')}`+(n('SD')?` (${n('SD')} s/d)`:'')};
-const yr=r=>r.begins.slice(0,4)+(r.ends&&r.ends.slice(0,4)!=r.begins.slice(0,4)?'–'+r.ends.slice(0,4):(r.open_end?'–':''));
+const yr=r=>r.begins.slice(0,4)+(r.ends&&r.ends.slice(0,4)!=r.begins.slice(0,4)?'–'+r.ends.slice(0,4):(r.open_end?(r.current?'–actualidad':'–'):''));
 const tierOf=id=>TIERS.find(t=>t.id==id)||TIERS[0];
 const fkey=(b,f)=>f.date+[na(b.name),na(f.rival)].sort().join('|');
 const nF=new Set(P.flatMap(b=>b.fights.map(f=>fkey(b,f)))).size;
-const endTxt=r=>r.ends?fr(r.ends,r)+(END[r.end_reason]?`<br><small class="muted">${END[r.end_reason]}</small>`:''):((r.derived||r.open_end)?'<span class="muted">Sin dato</span>':'En curso');
+const endTxt=r=>r.ends?fr(r.ends,r)+(END[r.end_reason]?`<br><small class="muted">${END[r.end_reason]}</small>`:''):(r.current?'En curso':(r.derived||r.open_end)?'<span class="muted">Sin dato</span>':'En curso');
 // ---- filtro de títulos de la línea de tiempo
 const ALL=TIERS.map(t=>t.id);let TF=[...ALL,'h2h'],TLB=null;
 const PRE=[['Todos',ALL],['Solo mundiales',['mundial','int']],['FAB y Sudamericano juntos',['fab','sud']],['Solo FAB',['fab']],['Solo Sudamericano',['sud']]];
@@ -119,7 +119,7 @@ function tags(b){const a=[],L={mundial:'Campeón mundial',int:'Campeón INT',fab
  TIERS.forEach(t=>{if(hasR(b,t))a.push(`<span class="tag gold">${L[t.id]}</span>`);else if(t.chal&&fx(b,t).length&&!(t.id!='mundial'&&hasR(b,TIERS[0])))a.push(`<span class="tag">Retador${t.id=='mundial'?'':' '+t.id.toUpperCase()}</span>`)});return a.join(' ')}
 const roleT=f=>({gano:'Ganó el título'+(f.tier=='int'?' interino':''),campeon:'Campeón'+(f.tier=='int'?' interino':''),retador:'Retador'}[f.role]||'—');
 function reignCard(b,r){
- if(r.approx)return `<div class="reign"><h3>${r.lane=='FAB'?'Campeón argentino (FAB)':'Campeón sudamericano'}${r.variant=='INT'?' interino':''}, ${wn(r.wc)}<small>${yr(r)}</small></h3><p>${r.dn?r.dn+(r.dn==1?' defensa':' defensas'):'Sin defensas registradas'}${r.cat?`. ${r.cat}.ª categoría en la que fue campeón`:''}${r.dudoso?'. Dato dudoso':''}${r.open_end?'. No hay dato de cuándo terminó':''}.</p></div>`;
+ if(r.approx)return `<div class="reign"><h3>${r.lane=='FAB'?'Campeón argentino (FAB)':'Campeón sudamericano'}${r.variant=='INT'?' interino':''}, ${wn(r.wc)}<small>${yr(r)}</small></h3><p>${r.dn?r.dn+(r.dn==1?' defensa':' defensas'):'Sin defensas registradas'}${r.cat?`. ${r.cat}.ª categoría en la que fue campeón`:''}${r.dudoso?'. Dato dudoso':''}${r.current?'. Reinado en curso':r.open_end?'. No hay dato de cuándo terminó':''}.</p></div>`;
  const w=b.fights.find(f=>f.role=='gano'&&f.date==r.begins);
  return `<div class="reign"><h3>${r.lane}, ${wn(r.wc)}<small>${yr(r)}</small></h3><p>Ganó el título${r.tier=='int'?' interino':''} el ${fd(r.begins)}${w?' contra '+e(w.rival):''}. ${r.ends?(END[r.end_reason]||'Terminó')+' el '+fd(r.ends)+'.':(r.derived?'No hay datos de cómo terminó.':'Reinado en curso.')}</p>
   ${r.defs.length?`<details open><summary>${r.defs.length} ${r.defs.length==1?'defensa':'defensas'}</summary><ul>${r.defs.map(d=>`<li>${fd(d[0])} vs ${e(d[1])} ${res(d[2])}</li>`).join('')}</ul></details>`:'<p class="muted">Sin defensas.</p>'}</div>`}
